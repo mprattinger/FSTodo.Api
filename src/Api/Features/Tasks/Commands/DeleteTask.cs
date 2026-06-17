@@ -2,14 +2,13 @@
 using FlintSoft.CQRS.Handlers;
 using FlintSoft.CQRS.Interfaces;
 using FluentValidation;
-using FSTodo.Api.Common.Domains;
 using FSTodo.Api.Common.Interfaces;
 
 namespace FSTodo.Api.Features.Tasks.Commands;
 
 public static class DeleteTask
 {
-    public record Command(Guid Id) : ICommand<TodoTask>;
+    public record Command(Guid Id) : ICommand<Success>;
 
     public class Validator : AbstractValidator<Command>
     {
@@ -20,9 +19,9 @@ public static class DeleteTask
     }
 
     internal sealed class Handler(ITaskRepository taskRepository,
-                                  IUnitOfWork unitOfWork) : ICommandHandler<Command, TodoTask>
+                                  IUnitOfWork unitOfWork) : ICommandHandler<Command, Success>
     {
-        public async Task<ErrorOr<TodoTask>> Handle(Command command, CancellationToken cancellationToken)
+        public async Task<ErrorOr<Success>> Handle(Command command, CancellationToken cancellationToken)
         {
             var task = await taskRepository.GetByIdAsync(command.Id, cancellationToken);
             if (task is null)
@@ -33,7 +32,7 @@ public static class DeleteTask
             taskRepository.Delete(task);
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return task;
+            return Result.Success;
         }
     }
 }

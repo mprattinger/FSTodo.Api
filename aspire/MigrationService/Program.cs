@@ -1,3 +1,6 @@
+using FlintSoft.CQRS;
+using FSTodo.Api.Common.Interfaces;
+using FSTodo.Api.Infrastructure.Clock;
 using FSTodo.Api.Infrastructure.Persistance;
 using MigrationService;
 
@@ -7,7 +10,10 @@ builder.AddServiceDefaults();
 
 builder.Services.AddHostedService<Worker>();
 
-builder.AddNpgsqlDbContext<FSTodoDbContext>("fstododb");
+builder.AddFlintSoftCQRS(typeof(Worker));
+builder.Services.AddTransient<IDateTimeProvider, DateTimeProvider>();
+
+builder.AddNpgsqlDbContext<FSTodoDbContext>("tododb");
 
 var host = builder.Build();
 host.Run();

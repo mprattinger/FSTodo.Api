@@ -2,14 +2,13 @@
 using FlintSoft.CQRS.Handlers;
 using FlintSoft.CQRS.Interfaces;
 using FluentValidation;
-using FSTodo.Api.Common.Domains;
 using FSTodo.Api.Common.Interfaces;
 
 namespace FSTodo.Api.Features.Today.Commands;
 
 public static class RemoveAssignedTask
 {
-    public record Command(Guid TaskId) : ICommand<TodoTask>;
+    public record Command(Guid TaskId) : ICommand<Success>;
 
     public class Validator : AbstractValidator<Command>
     {
@@ -20,15 +19,14 @@ public static class RemoveAssignedTask
     }
 
     internal sealed class Handler(ITaskRepository taskRepository,
-                                  IUnitOfWork unitOfWork,
-                                  IDateTimeProvider dateTimeProvider) : ICommandHandler<Command, TodoTask>
+                                  IUnitOfWork unitOfWork) : ICommandHandler<Command, Success>
     {
-        public async Task<ErrorOr<TodoTask>> Handle(Command command, CancellationToken cancellationToken)
+        public async Task<ErrorOr<Success>> Handle(Command command, CancellationToken cancellationToken)
         {
-            var existing = await taskRepository.GetAssignedTaskByDateAsync(command.TaskId, dateTimeProvider.UtcDateOnly, cancellationToken);
+            //var existing = await taskRepository.GetAssignedTaskByDateAsync(command.TaskId, dateTimeProvider.UtcDateOnly, cancellationToken);
 
-            if (existing is not null)
-                return existing;
+            //if (existing is not null)
+            //    return existing;
 
             var task = await taskRepository.GetByIdAsync(command.TaskId, cancellationToken);
             if (task is null)
@@ -39,7 +37,7 @@ public static class RemoveAssignedTask
             task.Unassign();
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return task;
+            return Result.Success;
         }
     }
 }
