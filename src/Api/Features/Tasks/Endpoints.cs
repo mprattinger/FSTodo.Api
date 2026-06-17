@@ -1,4 +1,5 @@
-﻿using FlintSoft.CQRS.Handlers;
+﻿using ErrorOr;
+using FlintSoft.CQRS.Handlers;
 using FlintSoft.Endpoints;
 using FSTodo.Api.Common.Domains;
 using FSTodo.Api.Common.Exceptions;
@@ -12,7 +13,8 @@ public class Endpoints : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        var grp = app.MapGroup("api/tasks");
+        var grp = app.MapGroup("api/tasks")
+            .RequireAuthorization();
 
         grp.MapGet("", async ([FromServices] IQueryHandler<GetAllTasks.Query, List<TodoTask>> handler, CancellationToken token) =>
         {
@@ -90,7 +92,7 @@ public class Endpoints : IEndpoint
             );
         });
 
-        grp.MapDelete("/{id}", async (string id, [FromServices] ICommandHandler<DeleteTask.Command, TodoTask> handler, CancellationToken token) =>
+        grp.MapDelete("/{id}", async (string id, [FromServices] ICommandHandler<DeleteTask.Command, Success> handler, CancellationToken token) =>
         {
             var guid = Guid.Parse(id);
 

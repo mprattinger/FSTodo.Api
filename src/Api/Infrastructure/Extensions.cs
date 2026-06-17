@@ -1,4 +1,5 @@
 ﻿using FSTodo.Api.Common.Interfaces;
+using FSTodo.Api.Infrastructure.Authentication;
 using FSTodo.Api.Infrastructure.Clock;
 using FSTodo.Api.Infrastructure.Persistance;
 using FSTodo.Api.Infrastructure.Repositories;
@@ -11,6 +12,7 @@ public static class Extensions
     {
         builder.AddPersistance();
         builder.AddRepositories();
+        builder.AddAuthentication();
 
         builder.Services.AddTransient<IDateTimeProvider, DateTimeProvider>();
 

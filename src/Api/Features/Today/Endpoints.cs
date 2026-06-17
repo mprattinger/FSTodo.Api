@@ -13,7 +13,8 @@ public class Endpoints : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        var grp = app.MapGroup("api/today");
+        var grp = app.MapGroup("api/today")
+            .RequireAuthorization();
 
         grp.MapGet("", async ([FromServices] IQueryHandler<GetTodayTasks.Query, List<TodoTask>> handler, CancellationToken token) =>
         {
@@ -37,7 +38,7 @@ public class Endpoints : IEndpoint
             );
         });
 
-        grp.MapPost("/remove/{id}", async (string id, [FromServices] ICommandHandler<RemoveAssignedTask.Command, TodoTask> handler, CancellationToken token) =>
+        grp.MapPost("/remove/{id}", async (string id, [FromServices] ICommandHandler<RemoveAssignedTask.Command, Success> handler, CancellationToken token) =>
         {
             var guid = Guid.Parse(id);
 

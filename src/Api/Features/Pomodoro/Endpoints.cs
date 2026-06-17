@@ -12,7 +12,8 @@ public class Endpoints : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        var grp = app.MapGroup("api/pomodoro");
+        var grp = app.MapGroup("api/pomodoro")
+            .RequireAuthorization();
 
         grp.MapGet("/{id}", async (string id, [FromServices] IQueryHandler<GetRunById.Query, PomodoroRun?> handler, CancellationToken token) =>
         {

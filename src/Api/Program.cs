@@ -23,6 +23,10 @@ app.UseHttpsRedirection();
 
 app.MapDefaultEndpoints();
 
+// 2. Enable Authentication & Authorization middleware
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapEndpoints();
 
 app.Run();
